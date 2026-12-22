@@ -18,7 +18,7 @@ An interactive, high-performance portfolio website showcasing projects and techn
 
 | Category       | Technology                               |
 | :------------- | :--------------------------------------- |
-| **Framework**  | React 18 (Hooks + Functional Components) |
+| **Framework**  | React 19 (Hooks + Functional Components) |
 | **Language**   | TypeScript (Strict Mode)                 |
 | **Styling**    | Tailwind CSS                             |
 | **Animations** | GSAP 3 + @gsap/react                     |
