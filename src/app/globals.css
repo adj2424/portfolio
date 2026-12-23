@@ -223,3 +223,25 @@
   }
 }
 
+
+/* Detail page titles rise into view oversized, then settle. CSS so the first paint is already animating. */
+@media (prefers-reduced-motion: no-preference) {
+  .title-rise {
+    animation: title-rise 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.25s both;
+    transform-origin: left bottom;
+  }
+}
+
+@keyframes title-rise {
+  from {
+    transform: translateY(105%) scale(1.6);
+  }
+  to {
+    transform: none;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid #dc2f02;
+  outline-offset: 4px;
+}

@@ -4,22 +4,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Single-page personal portfolio ([alanjiang.xyz](https://www.alanjiang.xyz/)) built around smooth scrolling, scroll-driven animation and a 2D physics scene. React 19, TypeScript (strict), Vite 8, Tailwind CSS 3, GSAP, Matter.js and Lenis. Deployed on Vercel from `main`.
+Personal portfolio ([alanjiang.xyz](https://www.alanjiang.xyz/)) built around smooth scrolling, scroll-driven animation and a 2D physics scene. Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 3, GSAP, Matter.js and Lenis.
+
+**Deployments are off.** `vercel.json` sets `git.deploymentEnabled` to `false`, so pushes don't deploy. To launch, set it to `{ "main": true }` and push `main`.
 
 ## Commands
 
 ```bash
 npm install        # install dependencies (Node 22)
 npm run dev        # dev server on http://localhost:3000
-npx tsc -b         # type-check
+npm run typecheck  # generate route types, then type-check
 npm run lint       # ESLint
 npx eslint . --fix # auto-fix lint
-npm run build      # type-check and production build
-npm run preview    # serve the production build
+npm run build      # production build
+npm run start      # serve the production build
 ```
 
-- Type-check with `npx tsc -b`, never `npx tsc --noEmit`: the root `tsconfig.json` only holds project references, so the latter checks no files and always passes.
+- `next build` does not lint, so run `npm run lint` separately.
 - There is no test runner. Type-check and lint must pass before a task is done, and visual changes need checking in the browser at desktop and mobile widths.
+- Check scroll restoration and pinning on the production build. In development, StrictMode mounts new pages twice, which briefly removes the pins and makes Back land in the wrong place.
 - Keep `npm run build` for final verification, not routine iteration.
 
 ## Git
@@ -28,38 +31,46 @@ npm run preview    # serve the production build
 
 ## Architecture
 
-`App.tsx` renders `ContextProvider` around `Page`, which stacks the sections in scroll order: Hero, About, Works, Technologies, Contact. `Header`, `Cursor` and `Loading` sit on top as overlays.
+`src/app/layout.tsx` holds everything that outlives a page: the providers, `Cursor`, `Loading` and `Header`. Routes are `/` (Hero, About, Works, Technologies and Contact sections in scroll order), `/about`, `/works`, `/works/[slug]`, `/technologies` and `/contact`. All are static. Pages are server components; `'use client'` goes on the parts that animate or react.
 
-**Shared state.** `ContextProvider.tsx` holds the Lenis instance, `isMobile` and the hover state. Read it with `useMyContext()`. Section components are wrapped in `memo`, but the context value is a new object on every update, so each hover change still re-renders every component that calls `useMyContext()`. Only `Hero`, `Matter` and `Loading`, which don't call it, are spared.
+**Content.** Text and data are hardcoded in the file that shows them; there is no shared content folder. Some facts therefore appear more than once. The biography is in `sections/About.tsx` and `about/page.tsx`. A work is in `sections/Works.tsx`, `works/page.tsx` and `works/[slug]/page.tsx`, and its slug is used in `technologies/page.tsx`. Skills are in `sections/Technologies.tsx`, `technologies/page.tsx` and `about/page.tsx`. Social links are in `ContactFooter.tsx` and `contact/page.tsx`. Change every copy. Work titles in the wipe and on the technologies page are derived from the slug. The email address is written only in `EmailLink.tsx`.
 
-**Scroll pipeline.** `ContextProvider` creates the only Lenis instance, after `document.fonts.ready`, drives it from `gsap.ticker` and forwards its scroll events to `ScrollTrigger.update`. `lenis` is therefore `null` on first render. Animations that depend on it return early while it is `null` and list it in the `useGSAP` `dependencies` with `revertOnUpdate: true`.
+**Shared state.** Three providers, split so a change re-renders only what needs it. `useLenis()` gives the Lenis instance. `useCursor()` gives stable setters for the cursor, and only `Cursor` reads the values with `useCursorState()`. `useNavigate()` opens an internal page behind the wipe; use `TransitionLink` or `RollingLink` rather than `next/link` directly.
+
+**Scroll pipeline.** `ScrollProvider` creates the only Lenis instance, after `document.fonts.ready`, drives it from `gsap.ticker` and forwards its scroll events to `ScrollTrigger.update`. `lenis` is therefore `null` on first render. Animations that depend on it return early while it is `null` and list it in the `useGSAP` `dependencies` with `revertOnUpdate: true`. On a route change it refreshes ScrollTrigger and scrolls to the top, or to the remembered position after Back or Forward.
 
 **Scroll timelines.** About, Technologies and Contact are pinned with scrubbed ScrollTriggers; Works is pinned only on mobile, and Hero is a looping marquee with no ScrollTrigger. Pinned timelines end with an empty `.to({}, {}, 100)`, so positions and durations read as approximate percentages of the scroll distance. `AboutMobile` ends at 110 instead.
 
-**Desktop and mobile.** `isMobile` (width under 550px or a mobile user agent) starts as `true` and is corrected on mount. It switches between `About` and `AboutMobile`, adds a pinned title to `Works` on mobile, and removes `Cursor`, `Loading` and the physics scene on mobile. The biography text is duplicated in `About.tsx` and `AboutMobile.tsx`.
+**Pins and React.** GSAP moves a pinned element into a spacer. If React later inserts something directly before that element it throws. Anything that mounts late or conditionally next to a pinned element needs its own permanent wrapper, as in `Works.tsx`.
 
-**Physics.** `Matter.tsx` draws the falling pills on a canvas layered over the `About` text. Pills are PNG sprites from `public/pills/`: two are added on mount, and the rest are dropped by callbacks on a timeline. That timeline and the one in `About.tsx` pin separately but both end at `750% top`; change them together.
+**Desktop and mobile.** Mobile means under 550px wide or a mobile user agent. `device-script.ts` decides it before first paint and sets `data-device` on `<html>`. Style with the `mob:` and `desk:` Tailwind variants where possible, because they are right on first paint. `useIsMobile()` is `true` while hydrating, then correct; use it when the component tree itself differs. Mobile has no custom cursor, loader or physics scene, and gets the full-screen menu in `Header.tsx`.
 
-**Font sizes.** `text-sm` to `text-4xl` are redefined in `index.css`, with overrides per breakpoint, and those values win over `tailwind.config.js`. The root font size also drops from 16px to 9px across the breakpoints, so every `rem` value scales with it. `getFontSize('.text-2xl')` reads the computed size from the first matching element, and returns 0 if there is none, so some animations rely on that class being present on the page.
+**Stacking.** `<main>` is isolated, so a z-index inside a page can't rise above the header (3), wipe and loader (4) or cursor (5). Never put a transform on `<main>` or its parents: it breaks pinning and the header's blend mode.
 
-**Navigation.** `Header` scrolls to the section ids `#hero`, `#about`, `#works`, `#technologies` and `#contact` using hand-tuned offsets. Each offset is a fraction of the total scroll length, so changing any section's height or pin distance shifts all of them. Recheck every link when that happens.
+**Physics.** `createPillScene` owns Matter.js and returns `drop`, `place` and `destroy`. `pills.ts` lists which pills fall at which timeline position and draws the age pill, so it follows the birthday. In `About.tsx`, `Matter` layers the scene over the home About text; `PillPit.tsx` reuses it on `/about`. The timelines in `Matter` and `AboutDesktop` pin separately but both end at `750% top`; change them together. Matter.js is imported on demand, so phones never download it.
+
+**Prerendered dates.** Use `useAge()` and `useYear()`, not `new Date()`, in anything rendered. The HTML can be older than the visit.
+
+**Font sizes.** `text-sm` to `text-4xl` are redefined in `globals.css`, with overrides per breakpoint, and those values win over `tailwind.config.js`. The root font size also drops from 16px to 9px across the breakpoints, so every `rem` value scales with it. `getFontSize('.text-2xl')` reads the computed size from the first matching element, and returns 0 if there is none, so some animations rely on that class being present on the page.
 
 ## Conventions
 
 Follow these in new code, and bring existing code in line when you are already changing it.
 
 **React and TypeScript**
-- Function components and hooks only, with named exports and one main component per file.
+- Function components and hooks only, with named exports and one main component per file. A component used by a single file lives in that file. The exception is client code for a server page or layout, such as `PillPit` and `ContactInvite`, which needs its own `'use client'` file. Files in `src/app/` use the default export Next.js needs.
 - Import from `src/` through the `@/` alias, not relative paths.
 - No `any`, `@ts-ignore` or disabled lint rules unless unavoidable.
 
 **GSAP**
+- Import `gsap`, `ScrollTrigger` and `useGSAP` from `@/gsap-setup`, which registers every plugin once.
 - Use `useGSAP()` with a `scope` ref, not `useEffect`. Wrap event-handler animations in `contextSafe`.
 - Prefer a timeline over chained tweens.
 - Kill any ScrollTrigger created outside a `useGSAP` scope on unmount.
+- New animations respect `prefers-reduced-motion`.
 
 **Matter.js**
-- On unmount, stop the `Runner` and `Render`, clear the `Engine` and the `Composite`, and abort pending sprite loads with an `AbortController`.
+- Go through `createPillScene`, and call its `destroy` on unmount.
 - Use Matter's `Runner`, not a custom loop.
 - GSAP moves the canvas container and Matter.js moves the bodies inside it. Never let both position the same element.
 
@@ -67,22 +78,16 @@ Follow these in new code, and bring existing code in line when you are already c
 - Use the shared instance from context. Never create a second one or a separate `requestAnimationFrame` loop.
 
 **Styling**
-- Use Tailwind utilities in JSX. Keep `index.css` for global styles.
+- Use Tailwind utilities in JSX. Keep `globals.css` for global styles.
 - Use the tokens in `tailwind.config.js` (`accent`, `light`, `dark`, `font-inter`) over arbitrary values, and `rem` or other relative units over `px`.
 
-**Not there yet.** The code still differs from these targets:
-- GSAP plugins are registered file by file. The target is one `src/gsap-setup.ts` imported by `main.tsx`; until it exists, register plugins where they are used.
-- Bodies are built inline in `Matter.tsx`. The target is factory helpers outside the component.
-- `Matter.tsx` does not clear the `Composite` on unmount.
-- `App.tsx` has a default export. It, `main.tsx`, `ContextProvider.tsx` and `useMyContext.ts` use relative imports.
-- `Loading.tsx`, `Technologies.tsx` and `Contact.tsx` run some GSAP code in `useEffect`.
-- Several components still use `px` values.
+**Not there yet.** Several components still use `px` values.
 
 ## Boundaries
 
 - Never commit secrets or `.env` files.
 - Ask before adding a dependency. GSAP, Matter.js and Lenis cover the animation, physics and scrolling needs.
-- Explain any change to `vite.config.ts`, `tailwind.config.js`, `eslint.config.js` or the `tsconfig` files.
+- Explain any change to `next.config.ts`, `vercel.json`, `tailwind.config.js`, `eslint.config.js` or `tsconfig.json`.
 
 ## Agent skills
 

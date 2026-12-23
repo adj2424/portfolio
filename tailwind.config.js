@@ -1,10 +1,12 @@
+import plugin from 'tailwindcss/plugin';
+
 /** @type {import('tailwindcss').Config} */
-export default {
-  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+const config = {
+  content: ['./src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       fontFamily: {
-        inter: ['Inter', 'serif']
+        inter: ['var(--font-inter)', 'serif']
       },
       colors: {
         accent: '#dc2f02', //B8C0FF - light blue  // dc2f02 - bright orange
@@ -22,6 +24,13 @@ export default {
       }
     }
   },
-  plugins: []
+  plugins: [
+    // Same rule as useIsMobile, but in CSS, so server-rendered pages get the right layout on first paint.
+    plugin(({ addVariant }) => {
+      addVariant('mob', 'html:not([data-device=desktop]) &');
+      addVariant('desk', 'html[data-device=desktop] &');
+    })
+  ]
 };
 
+export default config;

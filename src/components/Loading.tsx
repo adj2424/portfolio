@@ -1,88 +1,76 @@
-import { memo, useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { useGSAP } from '@gsap/react';
+'use client';
 
-gsap.registerPlugin();
+import { usePathname } from 'next/navigation';
+import { useRef, useState } from 'react';
+import { gsap, useGSAP } from '@/gsap-setup';
+import { isMobileDevice } from '@/hooks/device';
 
-export const Loading = memo(() => {
-  const countRef = useRef(0);
+const Loader = () => {
   const countDisplayRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const timeoutIdRef = useRef<number | null>(null);
-  const { contextSafe } = useGSAP({ scope: containerRef });
 
-  const finishAnimation = contextSafe(() => {
-    gsap
-      .timeline()
-      .to(nameRef.current, {
-        yPercent: -100,
-        duration: 0.55,
-        delay: 1
-      })
-      .to(barRef.current, {
-        height: '90vh',
-        duration: 0.8
-      })
-      .to(containerRef.current, {
-        yPercent: -103,
-        duration: 0.7,
-        delay: -0.55
+  useGSAP(
+    (_, contextSafe) => {
+      const countDisplay = countDisplayRef.current;
+      if (!countDisplay || !contextSafe || isMobileDevice()) return;
+
+      const rect = countDisplay.getBoundingClientRect();
+      const distance = window.innerWidth - rect.right - rect.width;
+      let count = 0;
+      let timeoutId: number;
+
+      const finish = () => {
+        gsap
+          .timeline()
+          .to(nameRef.current, { yPercent: -100, duration: 0.55, delay: 1 })
+          .to(barRef.current, { height: '90vh', duration: 0.8 })
+          .to(containerRef.current, { yPercent: -103, duration: 0.7, delay: -0.55 })
+          .set(containerRef.current, { autoAlpha: 0 });
+      };
+
+      const load = contextSafe(() => {
+        // finished loading and play enter animation
+        if (count >= 100) {
+          finish();
+          return;
+        }
+        const d = Math.random();
+        count = Math.min(100, count + Math.ceil(Math.sqrt(d) * (d > 0.7 ? 30 : 5)));
+        countDisplay.textContent = `${count}%`;
+        gsap.to(countDisplay, { x: (distance * count) / 100, duration: 1 });
+        gsap.to(barRef.current, { xPercent: count, duration: 1 });
+        timeoutId = window.setTimeout(load, 250);
       });
-  });
 
-  useEffect(() => {
-    if (!countDisplayRef.current) return;
-    const rect = countDisplayRef.current.getBoundingClientRect();
-    const endPosition = rect.right;
-    const distance = window.innerWidth - endPosition - rect.width;
-
-    const load = () => {
-      if (!countDisplayRef.current) return;
-
-      // finished loading and play enter animation
-      if (countRef.current >= 100) {
-        finishAnimation();
-        return;
-      }
-      const d = Math.random();
-      countRef.current += d > 0.7 ? Math.ceil(Math.sqrt(d) * 30) : Math.ceil(Math.sqrt(d) * 5);
-      if (countRef.current > 100) countRef.current = 100;
-      countDisplayRef.current.textContent = `${countRef.current}%`;
-      gsap.to(countDisplayRef.current, {
-        x: (distance * countRef.current) / 100,
-        duration: 1
-      });
-      gsap.to(barRef.current, {
-        xPercent: countRef.current,
-        duration: 1
-      });
-      timeoutIdRef.current = setTimeout(load, 250);
-    };
-
-    load();
-
-    return () => {
-      if (timeoutIdRef.current) {
-        clearTimeout(timeoutIdRef.current);
-      }
-    };
-  }, [finishAnimation]);
+      load();
+      return () => clearTimeout(timeoutId);
+    },
+    { scope: containerRef }
+  );
 
   return (
-    <>
-      <div ref={containerRef} className="fixed w-full h-full text-black z-[4] bg-white overflow-hidden">
-        <div className="top-0 text-right mr-[3rem] mt-[3rem] overflow-hidden">
-          <div ref={nameRef} className="text-2xl leading-[0.8]">
-            ALAN JIANG
-          </div>
+    <div
+      ref={containerRef}
+      aria-hidden
+      className="mob:hidden fixed w-full h-full text-black z-[4] bg-white overflow-hidden"
+    >
+      <div className="top-0 text-right mr-[3rem] mt-[3rem] overflow-hidden">
+        <div ref={nameRef} className="text-2xl leading-[0.8]">
+          ALAN JIANG
         </div>
-        <div ref={countDisplayRef} className="absolute bottom-0 left-[1rem] text-[8rem] overflow-hidden">
-          0%
-        </div>
-        <div ref={barRef} className="absolute bottom-0 right-[100%] w-full h-[1rem] bg-accent"></div>
       </div>
-    </>
+      <div ref={countDisplayRef} className="absolute bottom-0 left-[1rem] text-[8rem] overflow-hidden">
+        0%
+      </div>
+      <div ref={barRef} className="absolute bottom-0 right-[100%] w-full h-[1rem] bg-accent"></div>
+    </div>
   );
-});
+};
+
+/** Plays the counting loader once, and only when the visit starts on the home page. */
+export const Loading = () => {
+  const [firstPath] = useState(usePathname());
+  return firstPath === '/' ? <Loader /> : null;
+};

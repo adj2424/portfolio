@@ -1,9 +1,6 @@
 {
+  "framework": "nextjs",
   "git": {
-    "deploymentEnabled": {
-      "main": true
-    }
-  },
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+    "deploymentEnabled": false
+  }
 }
-

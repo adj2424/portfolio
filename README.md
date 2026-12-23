@@ -11,6 +11,7 @@ An interactive, high-performance portfolio website showcasing projects and techn
 - **Immersive Physics:** Interactive 2D physics simulation using Matter.js for dynamic, falling pill-shaped UI elements.
 - **Smooth Navigation:** Silky-smooth scrolling experience powered by Lenis, perfectly synchronized with GSAP ScrollTrigger.
 - **High-Performance Animations:** Complex scroll-triggered animations, text effects, and transitions built with GSAP.
+- **Detail Pages:** About, works, technologies and contact each have their own page, plus one per project.
 - **Responsive Design:** Fluid layouts optimized for both desktop and mobile devices using Tailwind CSS.
 - **Modern Tech Stack:** Built for speed, scalability, and maintainability.
 
@@ -18,13 +19,12 @@ An interactive, high-performance portfolio website showcasing projects and techn
 
 | Category       | Technology                               |
 | :------------- | :--------------------------------------- |
-| **Framework**  | React 19 (Hooks + Functional Components) |
+| **Framework**  | Next.js 16 (App Router) + React 19       |
 | **Language**   | TypeScript (Strict Mode)                 |
 | **Styling**    | Tailwind CSS                             |
 | **Animations** | GSAP 3 + @gsap/react                     |
 | **Physics**    | Matter.js                                |
 | **Scroll**     | Lenis                                    |
-| **Build Tool** | Vite                                     |
 
 ## 🚀 Getting Started
 
@@ -58,8 +58,9 @@ An interactive, high-performance portfolio website showcasing projects and techn
 
 - `npm run dev`: Start the development server.
 - `npm run build`: Build the project for production.
+- `npm run start`: Serve the production build locally.
+- `npm run typecheck`: Check types.
 - `npm run lint`: Run ESLint.
-- `npm run preview`: Preview the production build locally.
 
 ---
 

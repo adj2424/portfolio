@@ -1,41 +1,22 @@
-import { memo, useEffect, useRef, useState } from 'react';
-import { useMyContext } from '@/useMyContext';
+'use client';
 
-export const Cursor = memo(() => {
-  //console.log('Cursor rendered');
-  const scale = useRef(1);
+import { useEffect, useRef, useState } from 'react';
+import { useIsMobile } from '@/hooks/device';
+import { useCursorState } from '@/providers/CursorProvider';
+
+const FollowingCursor = () => {
   const cursorRef = useRef<HTMLDivElement>(null);
-  const outerCircleRef = useRef<HTMLDivElement>(null);
-  const innerCircleRef = useRef<HTMLDivElement>(null);
-  const imageRef = useRef<HTMLImageElement>(null);
-  const { onHover, onWorksHover } = useMyContext();
+  const { isHovering, preview } = useCursorState();
   const [isMouseDown, setIsMouseDown] = useState(false);
 
   useEffect(() => {
-    const cursor = cursorRef.current;
-    const outerCircle = outerCircleRef.current;
-    const image = imageRef.current;
-    if (!cursor || !outerCircle || !image) {
-      return;
-    }
-    const width = outerCircle.getBoundingClientRect().width;
-    image.style.top = width / 2 + 'px';
-    image.style.left = width / 2 + 'px';
     const handleMouseMove = (e: MouseEvent) => {
-      const x = e.clientX - width / 2;
-      const y = e.clientY - width / 2;
-      cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${e.clientX - 25}px, ${e.clientY - 25}px, 0)`;
+      }
     };
-    const handleMouseDown = () => {
-      setIsMouseDown(true);
-      scale.current *= 0.6;
-      outerCircle.style.transform = `scale(${scale.current})`;
-    };
-    const handleMouseUp = () => {
-      setIsMouseDown(false);
-      scale.current /= 0.6;
-      outerCircle.style.transform = `scale(${scale.current})`;
-    };
+    const handleMouseDown = () => setIsMouseDown(true);
+    const handleMouseUp = () => setIsMouseDown(false);
 
     document.addEventListener('mousemove', handleMouseMove);
     document.addEventListener('mousedown', handleMouseDown);
@@ -47,62 +28,35 @@ export const Cursor = memo(() => {
     };
   }, []);
 
-  // handles cursor during hover and click
-  useEffect(() => {
-    const cursor = cursorRef.current;
-    const outerCircle = outerCircleRef.current;
-    const innerCircle = innerCircleRef.current;
-    if (!cursor || !outerCircle || !innerCircle) {
-      return;
-    }
-
-    if (onHover) {
-      scale.current = 0.45;
-      if (isMouseDown) {
-        scale.current = 0.45 * 0.6;
-      }
-      outerCircle.style.transform = `scale(${scale.current})`;
-      outerCircle.style.opacity = '.75';
-      // size of outer circle - 1
-      innerCircle.style.width = 49 + 'px';
-      innerCircle.style.height = 49 + 'px';
-    }
-    //
-    else {
-      scale.current = 1;
-      if (isMouseDown) {
-        scale.current = 1 * 0.6;
-      }
-      outerCircle.style.transform = `scale(${scale.current})`;
-      outerCircle.style.opacity = '1';
-      innerCircle.style.width = 0 + 'px';
-      innerCircle.style.height = 0 + 'px';
-    }
-  }, [isMouseDown, onHover]);
-
-  // handles works image during hover
-  useEffect(() => {
-    const image = imageRef.current;
-    if (!image) {
-      return;
-    }
-    image.src = onWorksHover.worksImgSrc;
-    image.style.opacity = onWorksHover.isWorksTitleHover ? '1' : '0';
-  }, [onWorksHover]);
+  const scale = (isHovering ? 0.45 : 1) * (isMouseDown ? 0.6 : 1);
+  // size of outer circle - 1
+  const innerSize = isHovering ? 49 : 0;
 
   return (
-    <>
-      <div ref={cursorRef} className="fixed pointer-events-none z-[5]">
+    <div ref={cursorRef} aria-hidden className="fixed left-0 top-0 pointer-events-none z-[5]">
+      <div
+        style={{ transform: `scale(${scale})`, opacity: isHovering ? 0.75 : 1 }}
+        className="absolute flex items-center justify-center w-[50px] h-[50px] border-[2px] border-accent rounded-full transition-all duration-500 ease-in-out z-[1]"
+      >
         <div
-          ref={outerCircleRef}
-          className="absolute flex items-center justify-center w-[50px] h-[50px] border-[2px] border-accent rounded-full transition-all duration-500 ease-in-out z-[1]"
-        >
-          <div ref={innerCircleRef} className="bg-accent rounded-full transition-all duration-500"></div>
-        </div>
-        <div style={{ width: 'clamp(210px, 27vw, 540px)' }}>
-          <img ref={imageRef} className="absolute transition-all duration-500 ease-in-out"></img>
-        </div>
+          style={{ width: innerSize, height: innerSize }}
+          className="bg-accent rounded-full transition-all duration-500"
+        />
       </div>
-    </>
+      <div style={{ width: 'clamp(210px, 27vw, 540px)' }}>
+        {preview.src ? (
+          // A plain img, because the source changes on hover and has to show at once.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={preview.src}
+            alt=""
+            style={{ opacity: preview.isVisible ? 1 : 0 }}
+            className="absolute left-[25px] top-[25px] transition-all duration-500 ease-in-out"
+          />
+        ) : null}
+      </div>
+    </div>
   );
-});
+};
+
+export const Cursor = () => (useIsMobile() ? null : <FollowingCursor />);
