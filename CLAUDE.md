@@ -43,7 +43,7 @@ npm run start      # serve the production build
 
 **Pins and React.** GSAP moves a pinned element into a spacer. If React later inserts something directly before that element it throws. Anything that mounts late or conditionally next to a pinned element needs its own permanent wrapper, as in `Works.tsx`.
 
-**Desktop and mobile.** Mobile means under 550px wide or a mobile user agent. `device-script.ts` decides it before first paint and sets `data-device` on `<html>`. Style with the `mob:` and `desk:` Tailwind variants where possible, because they are right on first paint. `useIsMobile()` is `true` while hydrating, then correct; use it when the component tree itself differs. Mobile has no custom cursor, loader or physics scene, and gets the full-screen menu in `Header.tsx`.
+**Desktop and mobile.** Mobile means under 550px wide or a mobile user agent. `device-script.ts` decides it before first paint and sets `data-device` on `<html>`. Style with the `mob:` and `desk:` Tailwind variants where possible, because they are right on first paint. `useIsMobile()` is `true` while hydrating, then correct; use it when the component tree itself differs. Mobile has no custom cursor, loader, physics scene or page links in the header: the other pages are reachable there only by URL, on purpose.
 
 **Stacking.** `<main>` is isolated, so a z-index inside a page can't rise above the header (3), wipe and loader (4) or cursor (5). Never put a transform on `<main>` or its parents: it breaks pinning and the header's blend mode.
 

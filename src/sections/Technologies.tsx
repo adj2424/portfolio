@@ -39,9 +39,10 @@ export const Technologies = () => {
 
   useGSAP(
     () => {
-      if (!lenis) return;
+      if (!lenis || !titleRef.current) return;
       const txtxl = getFontSize('.text-xl');
-      const marginY = (window.innerHeight - txtxl) / 2;
+      // Not window.innerHeight: on phones that is shorter than h-screen while the browser toolbar is showing.
+      const marginY = (titleRef.current.offsetHeight - txtxl) / 2;
       gsap
         .timeline({
           scrollTrigger: {
