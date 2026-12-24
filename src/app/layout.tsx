@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { Cursor } from '@/components/Cursor';
-import { Loading } from '@/components/Loading';
+// import { Loading } from '@/components/Loading';
 import { Name } from '@/components/Name';
 import { RollingLink } from '@/components/RollingLink';
 import { deviceScript } from '@/device-script';

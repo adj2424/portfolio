@@ -11,7 +11,7 @@ Personal portfolio ([alanjiang.xyz](https://www.alanjiang.xyz/)) built around sm
 ## Commands
 
 ```bash
-npm install        # install dependencies (Node 22)
+npm install        # install dependencies (Node 26)
 npm run dev        # dev server on http://localhost:3000
 npm run typecheck  # generate route types, then type-check
 npm run lint       # ESLint
