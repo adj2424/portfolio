@@ -5,13 +5,26 @@ import { useRef } from 'react';
 import portrait from '../../public/pfp.jpg';
 import { gsap, useGSAP } from '@/gsap-setup';
 
+// Sized in em so it scales with the name beside it.
+const Star = () => (
+  <svg
+    aria-hidden
+    className="star shrink-0 w-[0.5em] h-[0.5em] stroke-accent"
+    viewBox="0 0 100 100"
+    strokeWidth="11"
+  >
+    <path d="M50 0V100M0 50H100M14.64 14.64L85.36 85.36M85.36 14.64L14.64 85.36" />
+  </svg>
+);
+
 export const Hero = () => {
   const container = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
-      // Both copies move left by one copy's width, then start over.
+      // Every copy moves left by one copy's width, then starts over.
       gsap.fromTo('.marquee', { x: 0 }, { x: (_, name) => -name.clientWidth, duration: 30, repeat: -1, ease: 'none' });
+      gsap.to('.star', { rotation: 360, duration: 12, repeat: -1, ease: 'none' });
     },
     { scope: container }
   );
@@ -25,14 +38,18 @@ export const Hero = () => {
       >
         <Image className="w-[26rem] z-[1]" src={portrait} alt="Alan Jiang" sizes="26rem" preload />
         <div className="absolute flex text-2xl left-0 leading-[1] whitespace-nowrap">
-          <div className="marquee flex pr-[18rem] whitespace-nowrap">
-            <div className="pr-[15rem]">ALAN</div>
-            <div>JIANG</div>
-          </div>
-          <div aria-hidden className="marquee flex pr-[18rem] whitespace-nowrap">
-            <div className="pr-[15rem]">ALAN</div>
-            <div>JIANG</div>
-          </div>
+          {/* Three copies, so wide screens stay filled up to the moment the loop restarts. */}
+          {[0, 1, 2].map(copy => (
+            <div
+              key={copy}
+              aria-hidden={copy > 0}
+              className="marquee flex items-center gap-[8rem] pr-[8rem] whitespace-nowrap"
+            >
+              <div>ALAN</div>
+              <div>JIANG</div>
+              <Star />
+            </div>
+          ))}
         </div>
         <div className="flex absolute w-[92%] bottom-[24px] justify-between text-md">
           <div>SOFTWARE ENGINEER</div>

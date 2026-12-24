@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Pinning moves elements around, and the browser would shift the scroll to compensate after a long jump. */
+html {
+  overflow-anchor: none;
+}
+
 ::-webkit-scrollbar {
   width: 11px;
 }
@@ -224,7 +229,7 @@
 }
 
 
-/* Detail page titles rise into view oversized, then settle. CSS so the first paint is already animating. */
+/* The 404 title rises into view oversized, then settles. CSS so the first paint is already animating. */
 @media (prefers-reduced-motion: no-preference) {
   .title-rise {
     animation: title-rise 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.25s both;

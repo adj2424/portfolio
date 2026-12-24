@@ -34,6 +34,7 @@ export const Contact = () => {
         .to(textRef.current, { fontSize: txt2xl, duration: 65 }, 10)
         .to(leftRef.current, { xPercent: 100, duration: 80 }, 10)
         .to(rightRef.current, { xPercent: -100, duration: 80 }, 10)
+        .addLabel('contact', 100) // where the header tab lands
         .to({}, {}, 100);
     },
     { dependencies: [lenis], scope: container, revertOnUpdate: true }

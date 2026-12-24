@@ -55,6 +55,7 @@ export const Technologies = () => {
         })
         .to(titleRef.current, { fontSize: `${txtxl}px`, duration: 55 }, 10)
         .fromTo(remainingRef.current, { y: 0, duration: 50 }, { y: -marginY, duration: 40 }, 50)
+        .addLabel('technologies', 65) // where the header tab lands
         .to({}, {}, 100);
     },
     { dependencies: [lenis], scope: container, revertOnUpdate: true }

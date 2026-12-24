@@ -7,6 +7,12 @@ import { gsap, ScrollTrigger } from '@/gsap-setup';
 
 const LenisContext = createContext<Lenis | null>(null);
 
+/** Where a section's tab lands: the label with the section's name on one of the pinned timelines. */
+export const getSectionScroll = (section: string): number | undefined =>
+  ScrollTrigger.getAll()
+    .find(({ animation }) => animation instanceof gsap.core.Timeline && section in animation.labels)
+    ?.labelToScroll(section);
+
 /** Owns the only Lenis instance, keeps ScrollTrigger in step with it, and places the scroll on route changes. */
 export const ScrollProvider = ({ children }: { children: React.ReactNode }) => {
   const [lenis, setLenis] = useState<Lenis | null>(null);
@@ -58,14 +64,25 @@ export const ScrollProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, []);
 
+  // A tab opened in a new browser tab. The browser jumps before the pins exist, so it lands in the wrong place.
+  useLayoutEffect(() => {
+    if (!lenis || !window.location.hash) return;
+    ScrollTrigger.refresh();
+    const target = getSectionScroll(window.location.hash.slice(1));
+    if (target === undefined) return;
+    lenis.resize();
+    lenis.scrollTo(target, { immediate: true, force: true });
+  }, [lenis]);
+
   // Children run their layout effects first, so the new page's pins exist by now and the page has its full height.
   useLayoutEffect(() => {
     if (shownPath.current === pathname) return;
     shownPath.current = pathname;
-    const target = isHistoryNavigation.current ? (positions.current.get(pathname) ?? 0) : 0;
+    const isReturning = isHistoryNavigation.current;
     isHistoryNavigation.current = false;
 
     ScrollTrigger.refresh();
+    const target = (isReturning ? positions.current.get(pathname) : getSectionScroll(window.location.hash.slice(1))) ?? 0;
     if (lenis) {
       lenis.resize();
       lenis.scrollTo(target, { immediate: true, force: true });

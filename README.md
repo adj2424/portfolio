@@ -11,7 +11,7 @@ An interactive, high-performance portfolio website showcasing projects and techn
 - **Immersive Physics:** Interactive 2D physics simulation using Matter.js for dynamic, falling pill-shaped UI elements.
 - **Smooth Navigation:** Silky-smooth scrolling experience powered by Lenis, perfectly synchronized with GSAP ScrollTrigger.
 - **High-Performance Animations:** Complex scroll-triggered animations, text effects, and transitions built with GSAP.
-- **Detail Pages:** About, works, technologies and contact each have their own page, plus one per project.
+- **One Scrolling Page:** Header tabs scroll to the about, works, technologies and contact sections.
 - **Responsive Design:** Fluid layouts optimized for both desktop and mobile devices using Tailwind CSS.
 - **Modern Tech Stack:** Built for speed, scalability, and maintainability.
 

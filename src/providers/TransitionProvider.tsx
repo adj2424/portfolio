@@ -4,15 +4,19 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useLayoutEffect, useRef } from 'react';
 import { gsap } from '@/gsap-setup';
 import { useCursor } from '@/providers/CursorProvider';
+import { getSectionScroll, useLenis } from '@/providers/ScrollProvider';
 import { prefersReducedMotion, slugToTitle } from '@/utils';
 
 const NavigateContext = createContext<((href: string) => void) | null>(null);
 
-const getLabel = (href: string): string => slugToTitle(href.split('/').at(-1) || 'alan-jiang');
+const getLabel = (href: string): string => slugToTitle(href.split(/[/#]/).at(-1) || 'alan-jiang');
+
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /** The wipe: a panel that rises over the old page, waits for the new one, then leaves upwards like the loader. */
 export const TransitionProvider = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
+  const lenis = useLenis();
   const pathname = usePathname();
   const { reset: resetCursor } = useCursor();
   const shownPath = useRef(pathname);
@@ -23,7 +27,18 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
 
   const navigate = useCallback(
     (href: string) => {
-      if (isCovering.current || href === shownPath.current) return;
+      if (isCovering.current) return;
+      const [path, section] = href.split('#');
+      if (path === shownPath.current) {
+        const target = section ? getSectionScroll(section) : 0;
+        if (!lenis || target === undefined) return;
+        lenis.scrollTo(target, {
+          duration: 4 * Math.sqrt(Math.abs(target - lenis.scroll) / lenis.limit),
+          easing: easeInOutCubic,
+          immediate: prefersReducedMotion()
+        });
+        return;
+      }
       if (prefersReducedMotion()) {
         router.push(href, { scroll: false });
         return;
@@ -40,7 +55,7 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
         )
         .fromTo(labelRef.current, { yPercent: 100 }, { yPercent: 0, duration: 0.4, ease: 'power3.out' }, 0.35);
     },
-    [router]
+    [router, lenis]
   );
 
   useLayoutEffect(() => {
@@ -73,7 +88,7 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
   );
 };
 
-/** Goes to an internal page behind the wipe. */
+/** Scrolls to a section such as `/#about` when its page is showing. Otherwise opens the page behind the wipe. */
 export const useNavigate = (): ((href: string) => void) => {
   const navigate = useContext(NavigateContext);
   if (!navigate) throw new Error('useNavigate must be used within a TransitionProvider');

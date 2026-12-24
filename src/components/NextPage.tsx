@@ -3,7 +3,7 @@
 import { TransitionLink } from '@/components/TransitionLink';
 import { useRoll } from '@/hooks/useRoll';
 
-/** The large link that closes a detail page and leads to the next one. */
+/** The large link that leads from the 404 page back to the home page. */
 export const NextPage = ({ href, label }: { href: string; label: string }) => {
   const { rollIn, rollOut } = useRoll();
   const fontSize = `min(15rem, ${(140 / Math.max(6, label.length)).toFixed(2)}vw)`;

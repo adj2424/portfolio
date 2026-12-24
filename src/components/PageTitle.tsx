@@ -10,7 +10,7 @@ interface PageTitleProps {
   aside?: React.ReactNode;
 }
 
-/** The opening of every detail page. */
+/** The large title that opens the 404 page. */
 export const PageTitle = ({ title, aside }: PageTitleProps) => (
   <div className="flex min-h-[70svh] w-[91%] mx-auto flex-wrap content-end items-end justify-between gap-x-[4rem] gap-y-[2rem] pt-[12rem] pb-[5rem]">
     <div className="overflow-hidden">

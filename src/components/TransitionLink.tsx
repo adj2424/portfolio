@@ -6,7 +6,7 @@ import { useNavigate } from '@/providers/TransitionProvider';
 
 type TransitionLinkProps = Omit<React.ComponentProps<typeof Link>, 'href' | 'onNavigate'> & { href: string };
 
-/** An internal link that navigates behind the wipe. Modified clicks still open a new tab as usual. */
+/** An internal link: scrolls within the current page, or opens another one behind the wipe. Modified clicks still open a new tab as usual. */
 export const TransitionLink = ({ href, onMouseEnter, onMouseLeave, ...props }: TransitionLinkProps) => {
   const navigate = useNavigate();
   const { setHovering } = useCursor();

@@ -109,6 +109,9 @@ const AboutDesktop = () => {
         .to('.about', { fontSize: txt2xl, duration: 9 }, 4)
         .to('.slider', { xPercent: (-(100 + 330) / 530) * 100, duration: 74 }, 14) // xPercent is -(w-screen + slide width)/total width * 100
         .to('.works', { fontSize: txt2xl, duration: 9 }, 88)
+        // where the header tabs land
+        .addLabel('about', 14)
+        .addLabel('works', 100)
         // to make start time a percentage out of 100 from total duration
         // start time + duration cannot be greater than 100 or it will change timeline
         .to({}, {}, 100);

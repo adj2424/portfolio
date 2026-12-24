@@ -40,16 +40,3 @@ export const getScrollDrops = (): { at: number; pills: string[] }[] => [
   { at: 38, pills: [png('freshIdeas'), png('passionate'), png('circle')] },
   { at: 41, pills: [png('memorableExperiences'), png('developer')] }
 ];
-
-/** Pills for the bottom of the About page. */
-export const getAboutPagePills = (): string[] => [
-  png('orange/dragMe'),
-  png('fullstack'),
-  png('frontEnd'),
-  png('backEnd'),
-  png('cloud'),
-  png('circle'),
-  drawPill(`${getAge()} Y/O`),
-  png('virginiaTech'),
-  png('passionate')
-];

@@ -1,6 +1,6 @@
 # 0001: Next.js App Router, with tabs that lead to detail pages
 
-**Status:** accepted, December 2026
+**Status:** accepted, December 2026. Detail pages replaced by [0002](0002-single-page-tabs-scroll.md)
 
 ## Context
 

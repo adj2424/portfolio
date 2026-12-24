@@ -31,23 +31,25 @@ npm run start      # serve the production build
 
 ## Architecture
 
-`src/app/layout.tsx` holds everything that outlives a page: the providers, `Cursor`, `Loading` and `Header`. Routes are `/` (Hero, About, Works, Technologies and Contact sections in scroll order), `/about`, `/works`, `/works/[slug]`, `/technologies` and `/contact`. All are static. Pages are server components; `'use client'` goes on the parts that animate or react.
+`src/app/layout.tsx` holds everything that outlives a page: the providers, `Cursor`, `Loading` and `Header`. The only route is `/` (Hero, About, Works, Technologies and Contact sections in scroll order), plus the 404 page. Both are static. Pages are server components; `'use client'` goes on the parts that animate or react.
 
-**Content.** Text and data are hardcoded in the file that shows them; there is no shared content folder. Some facts therefore appear more than once. The biography is in `sections/About.tsx` and `about/page.tsx`. A work is in `sections/Works.tsx`, `works/page.tsx` and `works/[slug]/page.tsx`, and its slug is used in `technologies/page.tsx`. Skills are in `sections/Technologies.tsx`, `technologies/page.tsx` and `about/page.tsx`. Social links are in `ContactFooter.tsx` and `contact/page.tsx`. Change every copy. Work titles in the wipe and on the technologies page are derived from the slug. The email address is written only in `EmailLink.tsx`.
+**Content.** Text and data are hardcoded in the section that shows them; there is no shared content folder. Social links are in `ContactFooter.tsx`. The email address is written only in `EmailLink.tsx`.
 
-**Shared state.** Three providers, split so a change re-renders only what needs it. `useLenis()` gives the Lenis instance. `useCursor()` gives stable setters for the cursor, and only `Cursor` reads the values with `useCursorState()`. `useNavigate()` opens an internal page behind the wipe; use `TransitionLink` or `RollingLink` rather than `next/link` directly.
+**Shared state.** Three providers, split so a change re-renders only what needs it. `useLenis()` gives the Lenis instance. `useCursor()` gives stable setters for the cursor, and only `Cursor` reads the values with `useCursorState()`. `useNavigate()` scrolls to a section (`/#about`) or, from the 404 page, opens the home page behind the wipe; use `TransitionLink` or `RollingLink` rather than `next/link` directly.
 
-**Scroll pipeline.** `ScrollProvider` creates the only Lenis instance, after `document.fonts.ready`, drives it from `gsap.ticker` and forwards its scroll events to `ScrollTrigger.update`. `lenis` is therefore `null` on first render. Animations that depend on it return early while it is `null` and list it in the `useGSAP` `dependencies` with `revertOnUpdate: true`. On a route change it refreshes ScrollTrigger and scrolls to the top, or to the remembered position after Back or Forward.
+**Scroll pipeline.** `ScrollProvider` creates the only Lenis instance, after `document.fonts.ready`, drives it from `gsap.ticker` and forwards its scroll events to `ScrollTrigger.update`. `lenis` is therefore `null` on first render. Animations that depend on it return early while it is `null` and list it in the `useGSAP` `dependencies` with `revertOnUpdate: true`. On a route change it refreshes ScrollTrigger and scrolls to the section in the hash, else the top, or to the remembered position after Back or Forward.
+
+**Header tabs.** A tab lands on the GSAP label named after its section, found by `getSectionScroll`. The labels sit on the pinned timelines; `works` is at the end of `AboutDesktop`, which shows the WORKS title. Move a label to change where its tab lands.
 
 **Scroll timelines.** About, Technologies and Contact are pinned with scrubbed ScrollTriggers; Works is pinned only on mobile, and Hero is a looping marquee with no ScrollTrigger. Pinned timelines end with an empty `.to({}, {}, 100)`, so positions and durations read as approximate percentages of the scroll distance. `AboutMobile` ends at 110 instead.
 
 **Pins and React.** GSAP moves a pinned element into a spacer. If React later inserts something directly before that element it throws. Anything that mounts late or conditionally next to a pinned element needs its own permanent wrapper, as in `Works.tsx`.
 
-**Desktop and mobile.** Mobile means under 550px wide or a mobile user agent. `device-script.ts` decides it before first paint and sets `data-device` on `<html>`. Style with the `mob:` and `desk:` Tailwind variants where possible, because they are right on first paint. `useIsMobile()` is `true` while hydrating, then correct; use it when the component tree itself differs. Mobile has no custom cursor, loader, physics scene or page links in the header: the other pages are reachable there only by URL, on purpose.
+**Desktop and mobile.** Mobile means under 550px wide or a mobile user agent. `device-script.ts` decides it before first paint and sets `data-device` on `<html>`. Style with the `mob:` and `desk:` Tailwind variants where possible, because they are right on first paint. `useIsMobile()` is `true` while hydrating, then correct; use it when the component tree itself differs. Mobile has no custom cursor, loader, physics scene or header tabs, on purpose.
 
 **Stacking.** `<main>` is isolated, so a z-index inside a page can't rise above the header (3), wipe and loader (4) or cursor (5). Never put a transform on `<main>` or its parents: it breaks pinning and the header's blend mode.
 
-**Physics.** `createPillScene` owns Matter.js and returns `drop`, `place` and `destroy`. `pills.ts` lists which pills fall at which timeline position and draws the age pill, so it follows the birthday. In `About.tsx`, `Matter` layers the scene over the home About text; `PillPit.tsx` reuses it on `/about`. The timelines in `Matter` and `AboutDesktop` pin separately but both end at `750% top`; change them together. Matter.js is imported on demand, so phones never download it.
+**Physics.** `createPillScene` owns Matter.js and returns `drop`, `place` and `destroy`. `pills.ts` lists which pills fall at which timeline position and draws the age pill, so it follows the birthday. In `About.tsx`, `Matter` layers the scene over the About text. The timelines in `Matter` and `AboutDesktop` pin separately but both end at `750% top`; change them together. Matter.js is imported on demand, so phones never download it.
 
 **Prerendered dates.** Use `useAge()` and `useYear()`, not `new Date()`, in anything rendered. The HTML can be older than the visit.
 
@@ -58,7 +60,7 @@ npm run start      # serve the production build
 Follow these in new code, and bring existing code in line when you are already changing it.
 
 **React and TypeScript**
-- Function components and hooks only, with named exports and one main component per file. A component used by a single file lives in that file. The exception is client code for a server page or layout, such as `PillPit` and `ContactInvite`, which needs its own `'use client'` file. Files in `src/app/` use the default export Next.js needs.
+- Function components and hooks only, with named exports and one main component per file. A component used by a single file lives in that file. The exception is client code for a server page or layout, such as `NextPage`, which needs its own `'use client'` file. Files in `src/app/` use the default export Next.js needs.
 - Import from `src/` through the `@/` alias, not relative paths.
 - No `any`, `@ts-ignore` or disabled lint rules unless unavoidable.
 
