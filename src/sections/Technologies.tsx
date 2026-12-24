@@ -1,8 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import { TechnologyRow } from '@/components/TechnologyRow';
 import { gsap, useGSAP } from '@/gsap-setup';
+import { useRoll } from '@/hooks/useRoll';
 import { useLenis } from '@/providers/ScrollProvider';
 import { getFontSize } from '@/utils';
 
@@ -36,6 +36,7 @@ export const Technologies = () => {
   const remainingRef = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
+  const { rollIn, rollOut } = useRoll();
 
   useGSAP(
     () => {
@@ -67,9 +68,36 @@ export const Technologies = () => {
         TECHNOLOGIES
       </div>
       <div ref={remainingRef} className="flex flex-col items-center justify-center w-full">
-        {technologies.map(({ name, short }) => (
-          <TechnologyRow key={name} name={name} short={short} />
-        ))}
+        {technologies.map(({ name, short = name }) => {
+          const label = (
+            <>
+              <span className="mob:hidden">{name}</span>
+              <span className="desk:hidden">{short}</span>
+            </>
+          );
+
+          // Rolls over to an orange bar on hover.
+          return (
+            <div
+              key={name}
+              className="h-[var(--text-xl)] w-full text-xl leading-none overflow-hidden"
+              onMouseEnter={rollIn}
+              onMouseLeave={rollOut}
+            >
+              <div data-roll className="flex flex-col items-center">
+                <div>{label}</div>
+                <div
+                  aria-hidden
+                  className="flex w-full justify-between bg-accent text-dark mob:mt-[3px] mob:justify-center"
+                >
+                  <div className="ml-[0.5rem] mob:hidden">SKILLS</div>
+                  <div>{label}</div>
+                  <div className="mr-[0.5rem] mob:hidden">SKILLS</div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

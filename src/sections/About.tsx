@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { Name } from '@/components/Name';
 import { gsap, ScrollTrigger, useGSAP } from '@/gsap-setup';
 import { useIsMobile } from '@/hooks/device';
 import { useAge } from '@/hooks/today';
@@ -11,7 +12,10 @@ import { getFontSize, rowNumber } from '@/utils';
 const useBio = () => {
   const age = useAge();
   return [
-    `I'M ALAN JIANG, A ${age} YEAR OLD FULL STACK DEVELOPER WHO GRADUATED FROM VIRGINIA TECH. I LOVE SOLVING PROBLEMS AND BUILDING NEW THINGS.`,
+    <Fragment key="intro">
+      I&apos;M <Name />, A {age} YEAR OLD FULL STACK DEVELOPER WHO GRADUATED FROM VIRGINIA TECH. I
+      LOVE SOLVING PROBLEMS AND BUILDING NEW THINGS.
+    </Fragment>,
     'FROM CREATING DYNAMIC WEB EXPERIENCES TO DEVELOPING CLOUD NATIVE MICROSERVICES, I AIM TO PROVIDE MY SERVICES TO ANY DISCIPLINE.',
     'I HAVE EXPANDED MY TECHNICAL EXPERTISE WITH MY YEARS OF EXPERIENCE WORKING WITH SAS, PERATON, CAPTECH, LPL FINANCIAL, CAPITAL ONE, AND MORE.'
   ];

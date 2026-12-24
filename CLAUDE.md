@@ -31,9 +31,9 @@ npm run start      # serve the production build
 
 ## Architecture
 
-`src/app/layout.tsx` holds everything that outlives a page: the providers, `Cursor`, `Loading` and `Header`. The only route is `/` (Hero, About, Works, Technologies and Contact sections in scroll order), plus the 404 page. Both are static. Pages are server components; `'use client'` goes on the parts that animate or react.
+`src/app/layout.tsx` holds everything that outlives a page: the providers, `Cursor`, `Loading` and the header, which is written in the layout itself. The only route is `/` (Hero, About, Works, Technologies and Contact sections in scroll order), plus the 404 page. Both are static. Pages are server components; `'use client'` goes on the parts that animate or react.
 
-**Content.** Text and data are hardcoded in the section that shows them; there is no shared content folder. Social links are in `ContactFooter.tsx`. The email address is written only in `EmailLink.tsx`.
+**Content.** Text and data are hardcoded in the section that shows them; there is no shared content folder. Social links and the email address are in `Contact.tsx`.
 
 **Shared state.** Three providers, split so a change re-renders only what needs it. `useLenis()` gives the Lenis instance. `useCursor()` gives stable setters for the cursor, and only `Cursor` reads the values with `useCursorState()`. `useNavigate()` scrolls to a section (`/#about`) or, from the 404 page, opens the home page behind the wipe; use `TransitionLink` or `RollingLink` rather than `next/link` directly.
 
@@ -53,7 +53,7 @@ npm run start      # serve the production build
 
 **Prerendered dates.** Use `useAge()` and `useYear()`, not `new Date()`, in anything rendered. The HTML can be older than the visit.
 
-**Font sizes.** `text-sm` to `text-4xl` are redefined in `globals.css`, with overrides per breakpoint, and those values win over `tailwind.config.js`. The root font size also drops from 16px to 9px across the breakpoints, so every `rem` value scales with it. `getFontSize('.text-2xl')` reads the computed size from the first matching element, and returns 0 if there is none, so some animations rely on that class being present on the page.
+**Font sizes.** `text-sm` to `text-4xl` are redefined in `globals.css` from the variables `--text-sm` to `--text-4xl`, which change per breakpoint, and those values win over `tailwind.config.js`. The root font size also drops from 16px to 9px across the breakpoints, so every `rem` value scales with it. `getFontSize('.text-2xl')` reads the computed size from the first matching element, and returns 0 if there is none, so some animations rely on that class being present on the page.
 
 ## Conventions
 
@@ -81,9 +81,32 @@ Follow these in new code, and bring existing code in line when you are already c
 
 **Styling**
 - Use Tailwind utilities in JSX. Keep `globals.css` for global styles.
-- Use the tokens in `tailwind.config.js` (`accent`, `light`, `dark`, `font-inter`) over arbitrary values, and `rem` or other relative units over `px`.
+- Use the color and font tokens in `tailwind.config.js` (`accent`, `light`, `dark`, `font-inter`) over arbitrary values.
 
-**Not there yet.** Several components still use `px` values.
+**Units**
+
+Use only these. Write values in brackets (`mt-[3rem]`), never Tailwind's number scale (`mt-12`). Zero and keywords (`top-0`, `w-full`) are fine.
+
+| Unit | Use for |
+|---|---|
+| `rem` | The default: spacing, sizes and screen-edge offsets (`1.5rem`). Steps of `0.5rem` below `2rem`, whole numbers from there up. |
+| `%` | A share of the parent. Page content is `w-[91%]`. |
+| `vw` | Horizontal only: tracks, gaps inside full-width rows, and fitted titles. |
+| `h-screen` / `svh` | `h-screen` for pinned or full-screen sections, `svh` for other screen-relative heights. |
+| `px` | Only lines, the cursor, canvas and pointer maths, and limits inside `min()`, `max()` or `clamp()`. |
+| none | Line height. |
+
+- Never use `em`. A box that has to match its text uses the size's variable, as in `h-[calc(var(--text-md)*1.5)]`. Fitted titles calculate it from their own font size, as in `NextPage`.
+- Text uses `text-sm` to `text-4xl`. The exception is titles fitted to the screen, sized in `vw` and capped in `rem`. Never put `mob:` or `desk:` on a text size: it skips the breakpoint overrides.
+- Use `clamp()` only when both limits can apply, otherwise `min()` or `max()`.
+- In GSAP, move things with `xPercent`/`yPercent`, and get pixel sizes from `getFontSize` or `remToPixels`.
+- Exceptions, not to copy: the `160px` Works rows, which keep five tech lines from overflowing on phones, and the `8rem` loader count.
+
+**Not there yet.** These still break the unit rules:
+- `24px` edge offsets: `layout.tsx` (header), `Hero`, `Contact`.
+- `92%` widths: `layout.tsx` (header), `Hero`.
+- `px` nudges: `3px` in `Technologies`, `9px` in `RollingLink`.
+- `clamp()` with one working limit: `Contact`, `Works`.
 
 ## Boundaries
 

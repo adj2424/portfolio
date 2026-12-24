@@ -1,9 +1,13 @@
+import type { Pill } from '@/physics/createPillScene';
 import { getAge } from '@/utils';
 
-const png = (name: string) => `/pills/${name}.png`;
+const png = (name: string): Pill => ({ url: `/pills/${name}.png` });
+
+/** Small shapes that fall between the pills. `asterisk` is the star from the hero marquee and the rest are variations on it. */
+const star = (name: string, tips: number): Pill => ({ url: `/pills/stars/${name}.svg`, tips });
 
 /** Draws a pill to match the PNG ones, for text that changes over time. */
-const drawPill = (text: string): string => {
+const drawPill = (text: string): Pill => {
   const HEIGHT = 78;
   const PADDING = 37;
   const canvas = document.createElement('canvas');
@@ -25,18 +29,18 @@ const drawPill = (text: string): string => {
   ctx.stroke();
   ctx.fillStyle = '#f8f8ff';
   ctx.fillText(text, PADDING, 56);
-  return canvas.toDataURL();
+  return { url: canvas.toDataURL() };
 };
 
 export const startingPills = [png('orange/about'), png('orange/dragMe')];
 
 /** Pills dropped as the home About section scrolls. `at` is the timeline position, roughly a scroll percentage. */
-export const getScrollDrops = (): { at: number; pills: string[] }[] => [
-  { at: 3, pills: [png('hello'), png('keepScrolling'), png('circle')] },
+export const getScrollDrops = (): { at: number; pills: Pill[] }[] => [
+  { at: 3, pills: [png('hello'), png('keepScrolling'), star('asterisk', 8)] },
   { at: 16, pills: [png('alanJiang'), png('swe'), drawPill(`${getAge()} Y/O`)] },
-  { at: 21, pills: [png('virginiaTech'), png('circle'), png('yoe')] },
-  { at: 28, pills: [png('backEnd'), png('circle'), png('frontEnd')] },
-  { at: 33, pills: [png('circle'), png('cloud'), png('solutionsArchitect')] },
-  { at: 38, pills: [png('freshIdeas'), png('passionate'), png('circle')] },
+  { at: 21, pills: [png('virginiaTech'), star('spikyBall', 12), png('yoe')] },
+  { at: 28, pills: [png('backEnd'), star('sparkle', 4), png('frontEnd')] },
+  { at: 33, pills: [star('square', 4), png('cloud'), png('solutionsArchitect')] },
+  { at: 38, pills: [png('freshIdeas'), png('passionate'), star('cross', 8)] },
   { at: 41, pills: [png('memorableExperiences'), png('developer')] }
 ];

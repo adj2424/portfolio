@@ -6,12 +6,14 @@ import { useRoll } from '@/hooks/useRoll';
 
 interface RollingLinkProps {
   href: string;
-  label: string;
+  label: React.ReactNode;
   className?: string;
+  /** Rolls the label together with the other rows of this `data-roll-group`, which show the red copy in its place. */
+  rollGroup?: string;
 }
 
-/** A link whose label rolls over to a copy of itself on hover. Paths stay in the site, full URLs open a new tab. */
-export const RollingLink = ({ href, label, className = '' }: RollingLinkProps) => {
+/** A `text-md` link whose label rolls over to a red copy of itself on hover. Paths stay in the site, full URLs open a new tab. */
+export const RollingLink = ({ href, label, className = '', rollGroup }: RollingLinkProps) => {
   const { rollIn, rollOut } = useRoll();
   const Anchor = href.startsWith('/') ? TransitionLink : ExternalLink;
 
@@ -23,10 +25,12 @@ export const RollingLink = ({ href, label, className = '' }: RollingLinkProps) =
       onMouseEnter={rollIn}
       onMouseLeave={rollOut}
     >
-      <span className="block h-[calc(1em*1.5)] overflow-hidden">
-        <span data-roll className="flex flex-col">
+      <span className="block h-[calc(var(--text-md)*1.5)] overflow-hidden">
+        <span data-roll data-roll-group={rollGroup} className="flex flex-col">
           <span>{label}</span>
-          <span aria-hidden>{label}</span>
+          <span aria-hidden className={rollGroup ? 'invisible' : 'text-accent'}>
+            {label}
+          </span>
         </span>
       </span>
     </Anchor>

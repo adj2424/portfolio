@@ -4,11 +4,18 @@ const WALL_LENGTH = 10000;
 const WALL_THICKNESS = 500;
 const STAGGER_MS = 1000;
 
+export interface Pill {
+  url: string;
+  /** For stars: how many tips the image has, with one pointing straight up. Collides as the polygon through them.
+   *  Has to be even, because Matter.js draws the image off-centre on a lopsided shape. */
+  tips?: number;
+}
+
 export interface PillScene {
   /** Drops pills in from above, one per second. */
-  drop: (urls: string[]) => void;
+  drop: (pills: Pill[]) => void;
   /** Adds pills straight away at the given height. */
-  place: (urls: string[], y: number) => void;
+  place: (pills: Pill[], y: number) => void;
   destroy: () => void;
 }
 
@@ -38,13 +45,26 @@ const createWalls = (width: number, height: number) => {
   ];
 };
 
-const createPill = (texture: string, img: HTMLImageElement, x: number, y: number, scale: number) =>
-  Bodies.rectangle(x, y, img.width * scale, img.height * scale, {
+const createPill = ({ url, tips }: Pill, img: HTMLImageElement, x: number, y: number, scale: number) => {
+  const width = img.width * scale;
+  const height = img.height * scale;
+  const options = {
     restitution: 0.95,
     angle: (Math.random() - 0.5) * Math.PI * 0.5,
-    chamfer: { radius: (img.height / 2) * 0.9 * scale },
-    render: { sprite: { texture, xScale: scale, yScale: scale } }
-  });
+    render: { sprite: { texture: url, xScale: scale, yScale: scale } }
+  };
+
+  if (tips) {
+    // Bodies.polygon would put its corners between some stars' tips, so place them by hand.
+    const corners = Array.from({ length: tips }, (_, i) => {
+      const angle = (i / tips) * Math.PI * 2 - Math.PI / 2;
+      return { x: (Math.cos(angle) * width) / 2, y: (Math.sin(angle) * height) / 2 };
+    });
+    return Bodies.fromVertices(x, y, [corners], options);
+  }
+
+  return Bodies.rectangle(x, y, width, height, { ...options, chamfer: { radius: (height / 2) * 0.9 } });
+};
 
 /** A box of draggable pills drawn on the canvas. Runs until destroy() is called. */
 export const createPillScene = (
@@ -69,16 +89,16 @@ export const createPillScene = (
     constraint: { stiffness: 0.2, render: { visible: false } }
   });
 
-  const add = async (url: string, y: number) => {
+  const add = async (pill: Pill, y: number) => {
     const img = new Image();
-    img.src = url;
+    img.src = pill.url;
     try {
       await img.decode();
     } catch {
       return;
     }
     if (pending.signal.aborted) return;
-    Composite.add(engine.world, createPill(url, img, Math.random() * width, y, scale));
+    Composite.add(engine.world, createPill(pill, img, Math.random() * width, y, scale));
   };
 
   Composite.add(engine.world, [...createWalls(width, height), mouseConstraint]);
@@ -86,8 +106,8 @@ export const createPillScene = (
   Runner.run(runner, engine);
 
   return {
-    drop: urls => urls.forEach((url, i) => timers.push(window.setTimeout(() => add(url, -200), i * STAGGER_MS))),
-    place: (urls, y) => urls.forEach(url => add(url, y)),
+    drop: pills => pills.forEach((pill, i) => timers.push(window.setTimeout(() => add(pill, -200), i * STAGGER_MS))),
+    place: (pills, y) => pills.forEach(pill => add(pill, y)),
     destroy: () => {
       pending.abort();
       timers.forEach(clearTimeout);

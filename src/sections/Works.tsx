@@ -2,7 +2,6 @@
 
 import { Fragment, useRef } from 'react';
 import { ExternalLink } from '@/components/ExternalLink';
-import { Rule } from '@/components/Rule';
 import { gsap, useGSAP } from '@/gsap-setup';
 import { useIsMobile } from '@/hooks/device';
 import { useCursor } from '@/providers/CursorProvider';
@@ -63,11 +62,8 @@ const works: Work[] = [
   }
 ];
 
-const RowRule = () => (
-  <div className="w-[91%]">
-    <Rule />
-  </div>
-);
+/** The thin line between rows. */
+const Rule = () => <div className="w-[91%] h-[2px] bg-current opacity-25" />;
 
 const Item = ({ work, index, isMobile }: { work: Work; index: number; isMobile: boolean }) => {
   const container = useRef<HTMLDivElement>(null);
@@ -160,11 +156,11 @@ export const Works = () => {
       {/* GSAP wraps the title in a pin spacer, so it gets its own parent for React to add siblings around. */}
       <div>{isMobile ? <MobileTitle /> : null}</div>
       <div id="works" className="flex flex-col items-center w-full text-light">
-        <RowRule />
+        <Rule />
         {works.map((work, i) => (
           <Fragment key={work.name}>
             <Item work={work} index={i} isMobile={isMobile} />
-            <RowRule />
+            <Rule />
           </Fragment>
         ))}
       </div>

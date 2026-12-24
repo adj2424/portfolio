@@ -23,6 +23,8 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
   const isCovering = useRef(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
+  const labelTextRef = useRef<HTMLSpanElement>(null);
+  const underscoreRef = useRef<HTMLSpanElement>(null);
   const wipe = useRef<gsap.core.Timeline>(null);
 
   const navigate = useCallback(
@@ -44,7 +46,10 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
         return;
       }
       isCovering.current = true;
-      labelRef.current!.textContent = getLabel(href);
+      const label = getLabel(href);
+      labelTextRef.current!.textContent = label;
+      // Only the name has the underscore, not section titles.
+      underscoreRef.current!.hidden = label !== getLabel('/');
       wipe.current?.kill();
       wipe.current = gsap
         .timeline({ onComplete: () => router.push(href, { scroll: false }) })
@@ -81,7 +86,12 @@ export const TransitionProvider = ({ children }: { children: React.ReactNode }) 
         className="invisible fixed inset-0 z-[4] overflow-hidden border-y-[1rem] border-accent bg-white text-black"
       >
         <div className="absolute bottom-0 left-[1rem] overflow-hidden">
-          <div ref={labelRef} className="text-[clamp(3rem,9vw,8rem)] leading-tight" />
+          <div ref={labelRef} className="text-[clamp(3rem,9vw,8rem)] leading-tight">
+            <span ref={labelTextRef} />
+            <span ref={underscoreRef} className="text-accent">
+              _
+            </span>
+          </div>
         </div>
       </div>
     </NavigateContext.Provider>

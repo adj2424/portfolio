@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useRef, useState } from 'react';
+import { Name } from '@/components/Name';
 import { gsap, useGSAP } from '@/gsap-setup';
 import { isMobileDevice } from '@/hooks/device';
 
@@ -58,7 +59,7 @@ const Loader = () => {
     >
       <div className="top-0 text-right mr-[3rem] mt-[3rem] overflow-hidden">
         <div ref={nameRef} className="text-2xl leading-[0.8]">
-          ALAN JIANG
+          <Name />
         </div>
       </div>
       <div ref={countDisplayRef} className="absolute bottom-0 left-[1rem] text-[8rem] overflow-hidden">
