@@ -108,7 +108,6 @@ export const Contact = () => {
                 </a>
                 <a
                   aria-hidden
-                  className="text-accent"
                   tabIndex={-1}
                   href="mailto:adj2424@gmail.com"
                   target="_blank"

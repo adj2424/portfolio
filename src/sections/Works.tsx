@@ -59,6 +59,12 @@ const works: Work[] = [
     site: 'https://nyla-thiccums.vercel.app/',
     image: '/nyla.png',
     tech: [{ name: 'React Three Fiber' }, { name: 'Tailwind CSS' }, { name: 'GSAP' }, { name: 'TypeScript' }]
+  },
+  {
+    name: 'HEARTH & ELM',
+    site: 'https://github.com/adj2424/template',
+    image: '/restaurant.jpg',
+    tech: [{ name: 'Next.js' }, { name: 'React' }, { name: 'Tailwind CSS' }, { name: 'TypeScript' }]
   }
 ];
 

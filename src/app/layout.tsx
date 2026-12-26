@@ -26,16 +26,6 @@ const sections = [
   { href: '/#contact', label: 'CONTACT' }
 ];
 
-/** What the unblended copy shows of one link: the red parts of the label, then the whole label in red. */
-const RedRows = ({ group, label }: { group: string; label: React.ReactNode }) => (
-  <div className="h-[calc(var(--text-md)*1.5)] overflow-hidden">
-    <div data-roll data-roll-group={group} className="flex flex-col">
-      <div className="invisible [&>span]:visible">{label}</div>
-      <div className="text-accent">{label}</div>
-    </div>
-  </div>
-);
-
 const RootLayout = ({ children }: { children: React.ReactNode }) => (
   // The device script sets an attribute on <html> before React hydrates it.
   <html lang="en" className={inter.variable} suppressHydrationWarning>
@@ -51,7 +41,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => (
               {/* <Loading /> */}
               {/* The name, which scrolls to the top, and, on desktop only, the tabs that scroll to each section.
                   The header's blend mode would turn red into blue over light sections, so the header only leaves room for
-                  the red underscore and hover text. An unblended copy of the row on top shows them, rolling along with the links. */}
+                  the name's red underscore. An unblended copy of the name on top shows it, rolling along with the link. */}
               <header className="fixed flex w-full justify-center text-md z-[3] mt-[24px] mix-blend-difference">
                 <div className="flex w-[92%] justify-center desk:justify-between align-baseline select-none">
                   <RollingLink
@@ -65,18 +55,22 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => (
                   />
                   <nav aria-label="Main" className="hidden desk:flex gap-[3rem]">
                     {sections.map(({ href, label }) => (
-                      <RollingLink key={href} href={href} label={label} rollGroup={label} />
+                      <RollingLink key={href} href={href} label={label} />
                     ))}
                   </nav>
                 </div>
               </header>
               <div aria-hidden className="fixed flex w-full justify-center text-md z-[3] mt-[24px] pointer-events-none">
                 <div className="flex w-[92%] justify-center desk:justify-between select-none">
-                  <RedRows group="name" label={<Name />} />
-                  <div className="hidden desk:flex gap-[3rem]">
-                    {sections.map(({ href, label }) => (
-                      <RedRows key={href} group={label} label={label} />
-                    ))}
+                  <div className="h-[calc(var(--text-md)*1.5)] overflow-hidden">
+                    <div data-roll data-roll-group="name" className="flex flex-col">
+                      <div className="invisible [&>span]:visible">
+                        <Name />
+                      </div>
+                      <div className="invisible [&>span]:visible">
+                        <Name />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -8,11 +8,11 @@ interface RollingLinkProps {
   href: string;
   label: React.ReactNode;
   className?: string;
-  /** Rolls the label together with the other rows of this `data-roll-group`, which show the red copy in its place. */
+  /** Rolls the label together with the other rows of this `data-roll-group`. */
   rollGroup?: string;
 }
 
-/** A `text-md` link whose label rolls over to a red copy of itself on hover. Paths stay in the site, full URLs open a new tab. */
+/** A `text-md` link whose label rolls over to a copy of itself on hover. Paths stay in the site, full URLs open a new tab. */
 export const RollingLink = ({ href, label, className = '', rollGroup }: RollingLinkProps) => {
   const { rollIn, rollOut } = useRoll();
   const Anchor = href.startsWith('/') ? TransitionLink : ExternalLink;
@@ -28,9 +28,7 @@ export const RollingLink = ({ href, label, className = '', rollGroup }: RollingL
       <span className="block h-[calc(var(--text-md)*1.5)] overflow-hidden">
         <span data-roll data-roll-group={rollGroup} className="flex flex-col">
           <span>{label}</span>
-          <span aria-hidden className={rollGroup ? 'invisible' : 'text-accent'}>
-            {label}
-          </span>
+          <span aria-hidden>{label}</span>
         </span>
       </span>
     </Anchor>
